@@ -1,0 +1,31 @@
+name: APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 221768677837ead900b53564b352aa1c0974a1fb
+      - uses: actions/checkout@v4
+        with:
+          path: _main
+          sparse-checkout: patch.zip
+      - name: Üýtgeşmeleri ulan
+        run: |
+          unzip -o _main/patch.zip
+          rm -rf app/src/main/res/values-fa
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: APK ýasa
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CFScanner-APK
+          path: app/build/outputs/apk/debug/*.apk
